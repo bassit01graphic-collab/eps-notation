@@ -32,7 +32,11 @@ td input{width:100%;min-width:70px;border:0;padding:3px;background:transparent}t
 <section id="s-import"><div class="cd"><h2>1. Importer la liste d’élèves</h2><p class="m">Excel (.xlsx/.xls), CSV, Word (.docx) ou PDF. Les valeurs importées ne sont jamais modifiées automatiquement.</p><input type="file" id="fl" accept=".xlsx,.xls,.csv,.docx,.pdf" onchange="impList(this)"><div id="imp"></div></div></section>
 <section id="s-eleves"><div class="cd"><h2>Gestion des élèves</h2><p class="m">Toute modification manuelle est surlignée en orange.</p><button class="p" onclick="addRow()">+ Ajouter un élève</button><div class="w" id="etb" style="margin-top:8px"></div></div></section>
 <section id="s-bareme"><div class="cd"><h2>Barèmes</h2><p class="m">Fichier Excel/CSV/Word avec les colonnes : Discipline, Sexe, Classe (facultatif), Performance, Note. Conservés sur cet appareil.</p>
-<div class="row"><label>Fichier de barème<input type="file" onchange="impBar(this)" accept=".xlsx,.xls,.csv,.docx,.pdf"></label><label>Discipline (si absente du fichier)<input id="bdn" placeholder="Endurance"></label></div></div>
+<div class="row"><label>Fichier de barème<input type="file" onchange="impBar(this)" accept=".xlsx,.xls,.csv,.docx,.pdf"></label><label>Discipline (si absente du fichier ou photo)<input id="bdn" placeholder="Endurance"></label></div></div>
+<div class="cd"><h2>Barème depuis une photo (JPG/PNG)</h2><p class="m">Photo bien droite, nette et éclairée. Le texte lu s’affiche ci-dessous : corrigez-le avant l’analyse. Indiquez d’abord la discipline ci-dessus. Internet requis pour la lecture.</p>
+<div class="row"><label>Image<input type="file" accept="image/*" onchange="ocrImg(this)"></label><label>Disposition des colonnes<select id="oly"><option value="gf">Note | Garçons | Filles</option><option value="fg">Note | Filles | Garçons</option><option value="np">Note | Performance</option><option value="pn">Performance | Note</option></select></label><label>Sexe (2 colonnes)<select id="osx"><option value="G">Garçons</option><option value="F">Filles</option><option value="">Tous</option></select></label><label>Classe (facultatif)<input id="ocl" style="width:90px"></label></div>
+<textarea id="ocr" rows="9" style="width:100%;margin-top:8px;box-sizing:border-box;font-family:monospace" placeholder="Le texte lu apparaît ici : une ligne par note. Vous pouvez aussi le taper ou le coller."></textarea>
+<div class="row" style="margin-top:8px"><button class="a" onclick="parseOCR()">Analyser et ajouter au barème</button></div></div>
 <div class="cd"><div class="row"><label>Discipline<select id="bd" onchange="rBar()"></select></label><label>Sens du barème<select id="bs" onchange="S.sens[$('bd').value]=this.value;save()"><option value="temps">Temps (plus petit = meilleur)</option><option value="mesure">Mesure / répétitions (plus grand = meilleur)</option></select></label><button class="p" onclick="addB()">+ Ligne</button><button onclick="delD()">Supprimer la discipline</button></div><div class="w" id="btb" style="margin-top:8px"></div></div></section>
 <section id="s-notation"><div class="cd"><h2>Notation automatique</h2><div class="row"><label>Discipline<select id="nd"></select></label><label>Colonne de performance<select id="np"></select></label><label>Colonne de note<input id="nn" value="Note" list="nl"><datalist id="nl"></datalist></label><button class="a" onclick="run()">▶ Lancer la notation</button></div></div><div class="cd" id="nres"></div></section>
 <section id="s-extraction"><div class="cd"><h2>Extraction et filtrage</h2><div class="row"><label>Colonne de note<select id="ec"></select></label><label>Type<select id="emd"><option value="noted">Notés</option><option value="none">Sans note</option><option value="err">Non notables (erreurs)</option></select></label><label>Note ≥<input id="emn" type="number" style="width:70px"></label><label>Note ≤ (facultatif)<input id="emx" type="number" style="width:70px"></label><label>Sexe<select id="esx"><option value="">Tous</option><option value="G">Garçons</option><option value="F">Filles</option></select></label><label>Classe<select id="ecl"></select></label></div>
@@ -50,6 +54,7 @@ td input{width:100%;min-width:70px;border:0;padding:3px;background:transparent}t
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -106,6 +111,25 @@ function rBar(){const d=$('bd').value;$('bs').value=S.sens[d]||'mesure';
 function eb(i,k,v){S.bar[i][k]=k==='s'?sx(v):v.trim();save()}
 function addB(){const d=$('bd').value||$('bdn').value.trim()||'Endurance';S.bar.push({d,s:'',c:'',p:'',n:''});if(!S.sens[d])S.sens[d]='mesure';save();fill();$('bd').value=d;rBar()}
 function delD(){const d=$('bd').value;if(d&&confirm('Supprimer le barème « '+d+' » ?')){S.bar=S.bar.filter(e=>e.d!==d);save();fill();rBar()}}
+/* ---------- barème depuis une image ---------- */
+async function prep(f){const im=await createImageBitmap(f),k=Math.max(1,Math.min(3,2200/im.width)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];g=g>170?255:g<90?0:(g-90)*255/80;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return c}
+async function ocrImg(el){const f=el.files[0];if(!f)return;if(!window.Tesseract){el.value='';return msg('Lecteur d’image indisponible : connectez-vous à Internet puis rechargez la page.')}
+ try{msg('Lecture de l’image en cours (jusqu’à une minute)…');const c=await prep(f),w=await Tesseract.createWorker('fra');
+  await w.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});const r=await w.recognize(c);await w.terminate();
+  $('ocr').value=r.data.text.trim();msg('Texte lu. Vérifiez-le, corrigez les erreurs, puis touchez « Analyser ».')}catch(e){msg('Lecture impossible : '+(e.message||e))}el.value=''}
+const TOK=/\d+\s*(?:['′’:]|min|mn)\s*\d{1,2}\s*(?:["″”]|''|s\b)?|\d+[.,]\d+|\d+/gi;
+function parseOCR(){const d=$('bdn').value.trim(),cl=$('ocl').value.trim(),ly=$('oly').value,sv_=$('osx').value;
+ if(!d)return msg('Indiquez d’abord la discipline (champ « Discipline » en haut).');
+ const add=[],bad=[];
+ $('ocr').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{const t=(l.match(TOK)||[]).map(x=>x.trim());let e=null;
+  if(ly==='gf'||ly==='fg'){if(t.length===3&&/^\d+$/.test(t[0])){const g=ly==='gf'?t[1]:t[2],f=ly==='gf'?t[2]:t[1];e=[{s:'G',p:g,n:t[0]},{s:'F',p:f,n:t[0]}]}}
+  else if(t.length===2){const n=ly==='pn'?t[1]:t[0],p=ly==='pn'?t[0]:t[1];if(/^\d+$/.test(n))e=[{s:sv_,p,n}]}
+  e?e.forEach(x=>add.push({d,s:x.s,c:cl,p:x.p,n:x.n})):bad.push(l)});
+ if(add.length){S.bar=S.bar.concat(add);if(!S.sens[d])S.sens[d]=add.some(x=>/['"′’″”:]|min|mn/i.test(x.p))?'temps':'mesure';save();fill();$('bd').value=d;rBar()}
+ $('ocr').value=bad.join('\n');
+ msg(add.length+' ligne(s) de barème ajoutée(s).'+(bad.length?' '+bad.length+' ligne(s) non comprises sont restées dans la zone de texte : corrigez-les puis relancez.':' Vérifiez le tableau ci-dessous.'))}
 /* ---------- notation ---------- */
 function grade(r,d,pc){const raw=String(r[pc]??'').trim();if(!raw)return{v:''};
  const s=sx(r[S.map.sexe]);if(!s)return{err:'Sexe illisible'};
