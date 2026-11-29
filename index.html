@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EPS NOTATION PRO 2026</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14325c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EPS Notation">
+<style>
+:root{--bg:#f3f5fa;--cd:#fff;--tx:#14213d;--mu:#5b6784;--pr:#14325c;--ac:#f59e0b;--bd:#d6dcea;--ok:#16794c;--er:#b42318;--hd:#e8edf7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1424;--cd:#172038;--tx:#e8ecf7;--mu:#9aa6c4;--pr:#5b93e6;--bd:#2a3556;--ok:#4ade80;--er:#f87171;--hd:#1f2a47}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1424;--cd:#172038;--tx:#e8ecf7;--mu:#9aa6c4;--pr:#5b93e6;--bd:#2a3556;--ok:#4ade80;--er:#f87171;--hd:#1f2a47}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14325c;color:#fff;padding:10px 14px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+h1{font-size:18px;margin:0 0 8px}h1 span{color:var(--ac)}h2{font-size:16px;margin:0 0 8px}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{background:none;border:0;color:#cdd8ee;padding:8px 11px;font:inherit;white-space:nowrap;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--ac);font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:12px}section{display:none}section.on{display:block}
+.cd{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.m{color:var(--mu);margin:2px 0 8px}.ok{color:var(--ok)}.bad td{background:rgba(180,35,24,.12)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px}
+input,select,button{font:inherit;color:var(--tx);background:var(--cd);border:1px solid var(--bd);border-radius:7px;padding:6px 8px;max-width:100%}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr);cursor:pointer;font-weight:600}button.a{background:var(--ac);color:#1b1b1b;border-color:var(--ac);cursor:pointer;font-weight:600}
+.w{overflow-x:auto;max-height:60vh}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:3px 6px;text-align:left}th{background:var(--hd);position:sticky;top:0}
+td input{width:100%;min-width:70px;border:0;padding:3px;background:transparent}td input.n{width:56px;min-width:0;font-weight:700}td input.md{background:rgba(245,158,11,.3)}
+.lk{color:var(--pr);cursor:pointer;text-decoration:underline}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.kp{background:var(--hd);border-radius:8px;padding:8px}.kp b{display:block;font-size:20px;color:var(--pr)}.kp span{font-size:12px;color:var(--mu)}
+.hs{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--bd)}.hs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;font-size:9px;text-align:center}
+.hs i{display:block;background:var(--pr)}.hs u{display:block;background:var(--ac);text-decoration:none}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#14325c;color:#fff;padding:10px 12px;border-radius:8px;display:none;z-index:9}
+</style></head><body>
+<header><h1>EPS NOTATION <span>PRO 2026</span></h1><nav id="nav"></nav></header>
+<main>
+<section id="s-import"><div class="cd"><h2>1. Importer la liste d’élèves</h2><p class="m">Excel (.xlsx/.xls), CSV, Word (.docx) ou PDF. Les valeurs importées ne sont jamais modifiées automatiquement.</p><input type="file" id="fl" accept=".xlsx,.xls,.csv,.docx,.pdf" onchange="impList(this)"><div id="imp"></div></div></section>
+<section id="s-eleves"><div class="cd"><h2>Gestion des élèves</h2><p class="m">Toute modification manuelle est surlignée en orange.</p><button class="p" onclick="addRow()">+ Ajouter un élève</button><div class="w" id="etb" style="margin-top:8px"></div></div></section>
+<section id="s-bareme"><div class="cd"><h2>Barèmes</h2><p class="m">Fichier Excel/CSV/Word avec les colonnes : Discipline, Sexe, Classe (facultatif), Performance, Note. Conservés sur cet appareil.</p>
+<div class="row"><label>Fichier de barème<input type="file" onchange="impBar(this)" accept=".xlsx,.xls,.csv,.docx,.pdf"></label><label>Discipline (si absente du fichier)<input id="bdn" placeholder="Endurance"></label></div></div>
+<div class="cd"><div class="row"><label>Discipline<select id="bd" onchange="rBar()"></select></label><label>Sens du barème<select id="bs" onchange="S.sens[$('bd').value]=this.value;save()"><option value="temps">Temps (plus petit = meilleur)</option><option value="mesure">Mesure / répétitions (plus grand = meilleur)</option></select></label><button class="p" onclick="addB()">+ Ligne</button><button onclick="delD()">Supprimer la discipline</button></div><div class="w" id="btb" style="margin-top:8px"></div></div></section>
+<section id="s-notation"><div class="cd"><h2>Notation automatique</h2><div class="row"><label>Discipline<select id="nd"></select></label><label>Colonne de performance<select id="np"></select></label><label>Colonne de note<input id="nn" value="Note" list="nl"><datalist id="nl"></datalist></label><button class="a" onclick="run()">▶ Lancer la notation</button></div></div><div class="cd" id="nres"></div></section>
+<section id="s-extraction"><div class="cd"><h2>Extraction et filtrage</h2><div class="row"><label>Colonne de note<select id="ec"></select></label><label>Type<select id="emd"><option value="noted">Notés</option><option value="none">Sans note</option><option value="err">Non notables (erreurs)</option></select></label><label>Note ≥<input id="emn" type="number" style="width:70px"></label><label>Note ≤ (facultatif)<input id="emx" type="number" style="width:70px"></label><label>Sexe<select id="esx"><option value="">Tous</option><option value="G">Garçons</option><option value="F">Filles</option></select></label><label>Classe<select id="ecl"></select></label></div>
+<details style="margin:8px 0"><summary>Colonnes à afficher</summary><div id="ecc" class="row" style="margin-top:6px"></div></details><button class="a" onclick="doExt()">Extraire</button></div><div class="cd" id="eres"></div></section>
+<section id="s-stats"><div class="cd"><h2>Tableau de bord</h2><div class="row"><label>Colonne de note<select id="sc" onchange="rStat()"></select></label><label>Seuil de réussite<input id="sth" type="number" value="10" style="width:70px" oninput="rStat()"></label></div></div><div class="cd" id="stt"></div></section>
+<section id="s-export"><div class="cd"><h2>Exportation</h2><div class="row"><label>Source<select id="xs" onchange="rExp()"><option value="all">Liste complète</option><option value="ext">Résultat de l’extraction</option></select></label><label>Titre<input id="xt" value="Résultats EPS" oninput="rExp()"></label><label>Établissement<input id="xe" oninput="rExp()"></label><label>Classe<input id="xc" style="width:90px" oninput="rExp()"></label><label>Année scolaire<input id="xa" value="2026-2027" style="width:100px" oninput="rExp()"></label>
+<label>Orientation<select id="xo"><option value="p">Portrait</option><option value="l">Paysage</option></select></label><label>Papier<select id="xp"><option value="a4">A4</option><option value="a3">A3</option><option value="a5">A5</option></select></label><label>Taille texte<input id="xf" type="number" value="9" style="width:60px"></label><label><span>PNG transparent</span><input type="checkbox" id="xtr"></label></div>
+<div class="row" style="margin-top:10px"><button class="p" onclick="ex('pdf')">PDF</button><button class="p" onclick="ex('docx')">Word</button><button class="p" onclick="ex('xlsx')">Excel</button><button class="p" onclick="ex('csv')">CSV</button><button class="p" onclick="ex('jpg')">JPG</button><button class="p" onclick="ex('png')">PNG</button></div></div><div class="cd w" id="pvw"></div></section>
+<section id="s-donnees"><div class="cd"><h2>Sauvegarde</h2><p class="m">Les données restent sur cet appareil. Sauvegarde automatique à chaque modification.</p><div class="row"><button class="p" onclick="sv('eps-notation-sauvegarde.json',JSON.stringify(S))">Exporter une sauvegarde</button><label>Restaurer<input type="file" accept=".json" onchange="restore(this)"></label><button onclick="if(confirm('Tout effacer ?')){localStorage.removeItem('epsn26');location.reload()}">Tout effacer</button></div></div></section>
+</main><div id="msg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nz=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+let S={cols:[],rows:[],map:{},bar:[],sens:{},res:{},meta:{},nc:[],mod:{},ext:null,ecols:[],cur:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('epsn26')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('epsn26',JSON.stringify(S))}catch(e){}};
+function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',6000)}
+let DL=null;(async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}})();
+async function sv(name,data){if(DL){try{await DL.save({filename:name,data})}catch(e){if(e.code!=='declined')msg('Échec de l’enregistrement : '+(e.message||e.code))}return}
+ const bl=data instanceof Blob?data:new Blob([data]),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const allCols=()=>S.cols.concat(S.nc);
+const val=(i,c)=>{const R=S.res[c]&&S.res[c][i];return R?(R.v??''):(S.rows[i]?S.rows[i][c]??'':'')};
+/* ---------- lecture de fichiers ---------- */
+async function readAOA(f){const ext=f.name.split('.').pop().toLowerCase(),buf=await f.arrayBuffer();
+ if(ext==='csv')return XLSX.utils.sheet_to_json(XLSX.read(new TextDecoder().decode(buf),{type:'string'}).Sheets[0]||Object.values(XLSX.read(new TextDecoder().decode(buf),{type:'string'}).Sheets)[0],{header:1,raw:false,defval:''});
+ if(ext==='xlsx'||ext==='xls'){const wb=XLSX.read(buf,{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''})}
+ if(ext==='docx'){const h=(await mammoth.convertToHtml({arrayBuffer:buf})).value,d=new DOMParser().parseFromString(h,'text/html'),t=[...d.querySelectorAll('table')].sort((a,b)=>b.rows.length-a.rows.length)[0];
+  if(!t)throw Error('Aucun tableau dans le document Word.');return [...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()))}
+ if(ext==='pdf'){if(!window.pdfjsLib)throw Error('Lecteur PDF indisponible.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise,out=[];
+  for(let p=1;p<=pdf.numPages;p++){const tc=await(await pdf.getPage(p)).getTextContent(),L=[];
+   tc.items.filter(i=>i.str.trim()).forEach(i=>{const y=Math.round(i.transform[5]);let l=L.find(l=>Math.abs(l.y-y)<=3);if(!l)L.push(l={y,c:[]});l.c.push({x:i.transform[4],s:i.str.trim(),w:i.width})});
+   L.sort((a,b)=>b.y-a.y).forEach(l=>{l.c.sort((a,b)=>a.x-b.x);const r=[];let px=null;l.c.forEach(c=>{if(px!==null&&c.x-px<4&&r.length)r[r.length-1]+=' '+c.s;else r.push(c.s);px=c.x+c.w});out.push(r)})}
+  return out}
+ throw Error('Format non pris en charge (enregistrez les fichiers Word anciens en .docx).')}
+function toTable(a){a=a.filter(r=>r.some(c=>String(c).trim()));if(a.length<2)throw Error('Aucun tableau lisible.');const seen={};
+ const cols=a[0].map((h,i)=>{let n=String(h).trim()||'Col'+(i+1);if(seen[n])n+=' '+(++seen[n]);else seen[n]=1;return n});
+ return{cols,rows:a.slice(1).map(r=>{const o={};cols.forEach((c,i)=>o[c]=String(r[i]??'').trim());return o})}}
+const G={nom:/nom|eleve|identite/,sexe:/sexe|^g\/?f$|^m\/?f$|genre/,classe:/classe|niveau/,perf:/perf|resultat|temps/};
+async function impList(el){const f=el.files[0];if(!f)return;try{const t=toTable(await readAOA(f));
+ if(S.rows.length&&!confirm('Remplacer la liste actuelle et ses notes ?')){el.value='';return}
+ Object.assign(S,{cols:t.cols,rows:t.rows,res:{},meta:{},nc:[],mod:{},ext:null,cur:'',map:{}});
+ for(const k in G)S.map[k]=S.cols.find(c=>G[k].test(nz(c)))||'';save();fill();rAll();msg(S.rows.length+' lignes lues.')}catch(e){msg(e.message)}el.value=''}
+/* ---------- conversions ---------- */
+function sx(v){v=nz(v);if(/^(g|m|h|garcon|masculin|homme)$/.test(v))return'G';if(/^(f|fille|feminin|femme)$/.test(v))return'F';return''}
+const ncl=v=>nz(v).replace(/[^a-z0-9]/g,'').replace(/^(\d)(eme|e|ere)/,'$1');
+function pt(v){v=String(v).trim().replace(/[′’]/g,"'").replace(/[″”]/g,'"');let m;
+ if(m=v.match(/^(\d+):(\d{2}):(\d{2})$/))return(+m[1]*60+ +m[2])*60+ +m[3];
+ if(m=v.match(/^(\d+)\s*(?:'|:|min(?:ute)?s?|mn|m)\s*(\d{1,2})?\s*(?:"|''|s(?:ec(?:onde)?s?)?)?$/i))return+m[1]*60+(+m[2]||0);
+ if(m=v.match(/^(\d+)\s*(?:"|s|sec)$/i))return+m[1];return null}
+function pn(v){v=String(v).trim().replace(',','.').replace(/\s*(m|cm|reps?|pts?)?$/i,'');return/^\d+(\.\d+)?$/.test(v)?parseFloat(v):null}
+/* ---------- barèmes ---------- */
+async function impBar(el){const f=el.files[0];if(!f)return;try{const {cols,rows}=toTable(await readAOA(f)),g=re=>cols.find(c=>re.test(nz(c)));
+ const cd=g(/disc|epreuve|activ/),cs=g(/sexe|genre/),cc=g(/classe|niveau/),cp=g(/perf|temps|resultat|mesure/),cn=g(/note|point/);
+ if(!cp||!cn)throw Error('Colonnes « Performance » et « Note » introuvables.');
+ const dn=$('bdn').value.trim()||'Endurance';
+ const add=rows.map(r=>({d:cd?r[cd]:dn,s:cs?sx(r[cs]):'',c:cc?r[cc]:'',p:r[cp],n:r[cn]})).filter(e=>e.d&&e.p&&e.n);
+ S.bar=S.bar.concat(add);add.forEach(e=>{if(!S.sens[e.d])S.sens[e.d]=S.bar.some(x=>x.d===e.d&&/['"′:]|min|sec/i.test(x.p))?'temps':'mesure'});
+ save();fill();rBar();msg(add.length+' lignes de barème importées.')}catch(e){msg(e.message)}el.value=''}
+function rBar(){const d=$('bd').value;$('bs').value=S.sens[d]||'mesure';
+ const L=S.bar.map((e,i)=>[e,i]).filter(([e])=>e.d===d).slice(0,500);
+ $('btb').innerHTML=d?`<table><tr><th>Sexe (G/F)</th><th>Classe</th><th>Performance</th><th>Note</th><th></th></tr>`+L.map(([e,i])=>`<tr><td><input value="${esc(e.s)}" onchange="eb(${i},'s',this.value)"></td><td><input value="${esc(e.c)}" onchange="eb(${i},'c',this.value)"></td><td><input value="${esc(e.p)}" onchange="eb(${i},'p',this.value)"></td><td><input value="${esc(e.n)}" onchange="eb(${i},'n',this.value)"></td><td><span class=lk onclick="S.bar.splice(${i},1);save();rBar()">✕</span></td></tr>`).join('')+'</table>':'<p class=m>Aucun barème. Importez un fichier ou ajoutez une ligne.</p>'}
+function eb(i,k,v){S.bar[i][k]=k==='s'?sx(v):v.trim();save()}
+function addB(){const d=$('bd').value||$('bdn').value.trim()||'Endurance';S.bar.push({d,s:'',c:'',p:'',n:''});if(!S.sens[d])S.sens[d]='mesure';save();fill();$('bd').value=d;rBar()}
+function delD(){const d=$('bd').value;if(d&&confirm('Supprimer le barème « '+d+' » ?')){S.bar=S.bar.filter(e=>e.d!==d);save();fill();rBar()}}
+/* ---------- notation ---------- */
+function grade(r,d,pc){const raw=String(r[pc]??'').trim();if(!raw)return{v:''};
+ const s=sx(r[S.map.sexe]);if(!s)return{err:'Sexe illisible'};
+ const cl=ncl(r[S.map.classe]);let E=S.bar.filter(e=>e.d===d&&(e.s===s||e.s===''));const sp=E.filter(e=>e.s===s);if(sp.length)E=sp;
+ let B=E.filter(e=>e.c&&ncl(e.c)===cl);if(!B.length)B=E.filter(e=>e.c&&cl.startsWith(ncl(e.c)));if(!B.length)B=E.filter(e=>!e.c);
+ if(!B.length)return{err:'Aucun barème applicable (sexe/classe)'};
+ const t=(S.sens[d]||'mesure')==='temps',f=t?pt:pn,pv=f(raw);if(pv==null)return{err:'Performance illisible ou ambiguë'};
+ const L=B.map(e=>({e,x:f(e.p)})).filter(o=>o.x!=null&&pn(o.e.n)!=null).sort((a,b)=>a.x-b.x);
+ const m=t?L.find(o=>o.x>=pv):[...L].reverse().find(o=>o.x<=pv);
+ if(!m)return{err:'Hors barème'};
+ if(!/^\d+$/.test(String(m.e.n).trim()))return{err:'Note du barème non entière : '+m.e.n};
+ return{v:+m.e.n,ret:m.e.p,ap:m.x!==pv}}
+function run(){const d=$('nd').value,pc=$('np').value,c=$('nn').value.trim()||'Note';
+ if(!d||!pc||!S.rows.length)return msg('Importez une liste et un barème, puis choisissez discipline et colonne.');
+ if(S.cols.includes(c)&&!S.res[c]&&S.rows.some(r=>r[c])&&!confirm('La colonne « '+c+' » contient déjà des valeurs. Les remplacer par les notes calculées ?'))return;
+ if(!S.cols.includes(c)&&!S.nc.includes(c))S.nc.push(c);
+ const R=S.res[c]=S.res[c]||{};S.meta[c]={d,pc};S.rows.forEach((r,i)=>{if(R[i]&&R[i].man)return;R[i]=grade(r,d,pc)});
+ S.cur=c;S.ext=null;save();fill();rNot()}
+function rNot(){const c=S.cur,e=$('nres');if(!c||!S.res[c]){e.innerHTML='<p class=m>Aucune notation lancée.</p>';return}
+ const R=S.res[c],m=S.map,pc=S.meta[c].pc;let ok=0,er=0,em=0;
+ const tr=S.rows.map((r,i)=>{const x=R[i]||{};x.err?er++:(x.v===''||x.v===undefined)?em++:ok++;
+  return `<tr class="${x.err?'bad':''}"><td>${i+1}</td><td>${esc(r[m.nom])}</td><td>${esc(r[m.sexe])}</td><td>${esc(r[m.classe])}</td><td>${esc(r[pc])}</td><td><input class=n value="${esc(x.v??'')}" onchange="man(${i},this.value)"></td><td>${esc(x.ret||'')}</td><td>${x.err?esc(x.err):x.man?'✎ manuelle <span class=lk onclick="rev('+i+')">annuler</span>':x.ap?'ligne suivante du barème':''}</td></tr>`}).join('');
+ e.innerHTML=`<h2>Résultats — colonne « ${esc(c)} » (${esc(S.meta[c].d)})</h2><p class=m><b class=ok>${ok} notés</b> · ${em} sans performance · <b style="color:var(--er)">${er} à vérifier</b> <span class=lk onclick="run()">Relancer</span></p><div class=w><table><tr><th>N°</th><th>Nom</th><th>Sexe</th><th>Classe</th><th>Perf.</th><th>Note</th><th>Perf. retenue</th><th>Statut</th></tr>${tr}</table></div>`}
+function man(i,v){v=v.trim();if(v!==''&&!/^\d+$/.test(v)){msg('La note doit être un nombre entier.');return rNot()}
+ const o=S.res[S.cur][i]||{};S.res[S.cur][i]={v:v===''?'':+v,ret:o.ret,man:1};save();rNot()}
+function rev(i){const c=S.cur;S.res[c][i]=grade(S.rows[i],S.meta[c].d,S.meta[c].pc);save();rNot()}
+/* ---------- élèves ---------- */
+function rEl(){$('etb').innerHTML=S.cols.length?`<table><tr><th>N°</th>${S.cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th></th></tr>`+S.rows.slice(0,400).map((r,i)=>`<tr><td>${i+1}</td>${S.cols.map(c=>`<td><input class="${(i+'|'+c) in S.mod?'md':''}" data-c="${esc(c)}" value="${esc(r[c])}" onchange="ed(${i},this.dataset.c,this.value)"></td>`).join('')}<td><span class=lk onclick="delRow(${i})">✕</span></td></tr>`).join('')+'</table>':'<p class=m>Importez une liste.</p>'}
+function ed(i,c,v){const k=i+'|'+c;if(!(k in S.mod))S.mod[k]=S.rows[i][c];S.rows[i][c]=v.trim();save();rEl()}
+function addRow(){if(!S.cols.length)return msg('Importez d’abord une liste.');const o={};S.cols.forEach(c=>o[c]='');S.rows.push(o);save();rEl()}
+function delRow(i){if(!confirm('Supprimer cet élève ?'))return;S.rows.splice(i,1);for(const c in S.res){const R={};Object.keys(S.res[c]).forEach(k=>{k=+k;if(k<i)R[k]=S.res[c][k];else if(k>i)R[k-1]=S.res[c][k]});S.res[c]=R}S.mod={};S.ext=null;save();rAll()}
+/* ---------- extraction ---------- */
+function doExt(){const c=$('ec').value,mn=$('emn').value,mx=$('emx').value,s=$('esx').value,cl=$('ecl').value,md=$('emd').value,idx=[];
+ S.rows.forEach((r,i)=>{if(s&&sx(r[S.map.sexe])!==s)return;if(cl&&r[S.map.classe]!==cl)return;
+  const v=String(val(i,c)).trim(),has=v!=='',n=+v,err=S.res[c]&&S.res[c][i]&&S.res[c][i].err;
+  if(md==='noted'){if(!has||isNaN(n)||(mn!==''&&n<+mn)||(mx!==''&&n>+mx))return}else if(md==='none'){if(has)return}else if(!err)return;idx.push(i)});
+ S.ext=idx;S.ecols=[...document.querySelectorAll('#ecc input:checked')].map(x=>x.value);if(!S.ecols.length)S.ecols=[S.map.nom,S.map.sexe,S.map.classe,S.map.perf,c].filter(Boolean);save();rExt()}
+function rExt(){const e=$('eres');if(!S.ext){e.innerHTML='<p class=m>Définissez un critère puis cliquez sur « Extraire ».</p>';return}
+ const g=S.ext.filter(i=>sx(S.rows[i][S.map.sexe])==='G').length,f=S.ext.filter(i=>sx(S.rows[i][S.map.sexe])==='F').length;
+ e.innerHTML=`<h2>${S.ext.length} élève(s) — ${g} garçon(s), ${f} fille(s)</h2><div class=w><table><tr><th>N°</th>${S.ecols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${S.ext.map((i,k)=>`<tr><td>${k+1}</td>${S.ecols.map(c=>`<td>${esc(val(i,c))}</td>`).join('')}</tr>`).join('')}</table></div>`}
+/* ---------- statistiques ---------- */
+function rStat(){const c=$('sc').value,e=$('stt');if(!c||!S.rows.length){e.innerHTML='<p class=m>Importez une liste et lancez une notation.</p>';return}
+ const th=+$('sth').value||10,A=[],g={G:[],F:[]};let nG=0,nF=0;
+ S.rows.forEach((r,i)=>{const s=sx(r[S.map.sexe]);if(s==='G')nG++;if(s==='F')nF++;const v=String(val(i,c)).trim();if(v!==''&&!isNaN(+v)){A.push(+v);if(s)g[s].push(+v)}});
+ const av=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2):'–',kp=(l,v)=>`<div class=kp><b>${v}</b><span>${l}</span></div>`,top=Math.max(20,...A),ok=A.filter(n=>n>=th).length;
+ const H=Array.from({length:top+1},(_,k)=>[g.G.filter(n=>n===k).length,g.F.filter(n=>n===k).length]),mh=Math.max(1,...H.map(h=>h[0]+h[1]));
+ e.innerHTML=`<div class=kg>${kp('Élèves',S.rows.length)}${kp('Garçons',nG)}${kp('Filles',nF)}${kp('Notés',A.length)}${kp('Non notés',S.rows.length-A.length)}${kp('Moyenne',av(A))}${kp('Moy. garçons',av(g.G))}${kp('Moy. filles',av(g.F))}${kp('Meilleure note',A.length?Math.max(...A):'–')}${kp('Note la plus faible',A.length?Math.min(...A):'–')}${kp('Note ≥ '+th,ok)}${kp('Réussite',A.length?Math.round(ok*100/A.length)+' %':'–')}</div>
+ <p class=m>Répartition des notes (<span style="color:var(--pr)">■</span> garçons <span style="color:var(--ac)">■</span> filles)</p><div class=hs>${H.map(h=>`<div title="${h[0]} G / ${h[1]} F"><u style="height:${h[1]*100/mh}px"></u><i style="height:${h[0]*100/mh}px"></i></div>`).join('')}</div>`}
+/* ---------- export ---------- */
+function mx(){const ext=$('xs').value==='ext'&&S.ext,cols=ext?S.ecols:allCols(),idx=ext?S.ext:S.rows.map((_,i)=>i);
+ return{head:['N°',...cols],body:idx.map((i,k)=>[k+1,...cols.map(c=>String(val(i,c)))])}}
+const sub=()=>[$('xc').value&&'Classe : '+$('xc').value,$('xa').value&&'Année scolaire : '+$('xa').value].filter(Boolean).join(' — ');
+function rExp(){const {head,body}=mx();$('pvw').innerHTML=`<div id="pv" style="background:#fff;color:#111;padding:16px;display:inline-block;min-width:100%;box-sizing:border-box"><div style="text-align:center"><div>${esc($('xe').value)}</div><h2 style="margin:4px 0;color:#111">${esc($('xt').value)}</h2><div>${esc(sub())}</div></div><br><table style="color:#111"><tr>${head.map(h=>`<th style="background:#e8edf7;color:#111;border:1px solid #444">${esc(h)}</th>`).join('')}</tr>${body.map(r=>`<tr>${r.map(c=>`<td style="border:1px solid #444;color:#111">${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`}
+async function ex(f){if(!S.rows.length)return msg('Rien à exporter.');rExp();const {head,body}=mx(),t=$('xt').value||'Resultats',fn=t.replace(/[^\w-]+/g,'_');
+ try{if(f==='xlsx'||f==='csv'){const ws=XLSX.utils.aoa_to_sheet([[$('xe').value],[t],[sub()],[],head,...body]);
+   if(f==='csv')return sv(fn+'.csv','\ufeff'+XLSX.utils.sheet_to_csv(ws,{FS:';'}));
+   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Résultats');return sv(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+  if(f==='pdf'){const d=new jspdf.jsPDF({orientation:$('xo').value,unit:'mm',format:$('xp').value}),w=d.internal.pageSize.getWidth();
+   d.setFontSize(11);d.text($('xe').value,w/2,12,{align:'center'});d.setFontSize(16);d.text(t,w/2,20,{align:'center'});d.setFontSize(10);d.text(sub(),w/2,27,{align:'center'});
+   d.autoTable({head:[head],body,startY:32,theme:'grid',styles:{fontSize:+$('xf').value||9,cellPadding:1.6},headStyles:{fillColor:[20,50,92]}});return sv(fn+'.pdf',d.output('blob'))}
+  if(f==='docx'){const x=esc,bd=['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="4" w:color="444444"/>`).join('');
+   const cell=(c,b)=>`<w:tc><w:tcPr><w:tcBorders>${bd}</w:tcBorders></w:tcPr><w:p><w:r>${b?'<w:rPr><w:b/></w:rPr>':''}<w:t xml:space="preserve">${x(c)}</w:t></w:r></w:p></w:tc>`;
+   const par=(c,sz,b)=>`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr>${b?'<w:b/>':''}<w:sz w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${x(c)}</w:t></w:r></w:p>`;
+   const tb='<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr>'+[head,...body].map((r,i)=>`<w:tr>${r.map(c=>cell(c,!i)).join('')}</w:tr>`).join('')+'</w:tbl><w:p/>';
+   const pg=$('xo').value==='l'?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>';
+   const z=new JSZip();z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+   z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${par($('xe').value,22)}${par(t,32,1)}${par(sub(),22)}${tb}<w:sectPr>${pg}<w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900"/></w:sectPr></w:body></w:document>`);
+   return sv(fn+'.docx',await z.generateAsync({type:'blob'}))}
+  const png=f==='png',tr=png&&$('xtr').checked,pv=$('pv');if(tr)pv.style.background='transparent';
+  const cv=await html2canvas(pv,{scale:2,backgroundColor:tr?null:'#ffffff'});pv.style.background='#fff';
+  cv.toBlob(b=>sv(fn+(png?'.png':'.jpg'),b),png?'image/png':'image/jpeg',.95)}
+ catch(e){msg('Erreur d’export : '+e.message)}}
+async function restore(el){try{const o=JSON.parse(await el.files[0].text());if(!o.cols||!o.rows)throw Error('Fichier invalide');S=Object.assign(S,o);save();fill();rAll();msg('Sauvegarde restaurée.')}catch(e){msg('Restauration impossible : '+e.message)}el.value=''}
+/* ---------- interface ---------- */
+function opts(id,a,lab){const e=$(id),v=e.value;e.innerHTML=a.map(x=>`<option value="${esc(x)}">${esc(lab&&x===''?lab:x)}</option>`).join('');if(a.includes(v))e.value=v}
+function fill(){const D=[...new Set(S.bar.map(e=>e.d))];opts('nd',D);opts('bd',D);opts('np',S.cols);if(S.map.perf&&!$('np').dataset.u)$('np').value=S.map.perf;
+ $('nl').innerHTML=S.cols.filter(c=>/^note/i.test(c)).map(c=>`<option value="${esc(c)}">`).join('');
+ opts('ec',allCols());opts('sc',allCols());if(S.cur){if(!$('ec').dataset.u)$('ec').value=S.cur;if(!$('sc').dataset.u)$('sc').value=S.cur}
+ opts('ecl',['',...new Set(S.rows.map(r=>r[S.map.classe]).filter(Boolean))],'Toutes');
+ const d=[S.map.nom,S.map.sexe,S.map.classe,S.map.perf,S.cur];$('ecc').innerHTML=allCols().map(c=>`<label style="flex-direction:row;gap:4px;color:var(--tx)"><input type=checkbox value="${esc(c)}" ${(S.ecols.length?S.ecols:d).includes(c)?'checked':''}>${esc(c)}</label>`).join('')}
+function rImp(){const e=$('imp');if(!S.rows.length){e.innerHTML='';return}
+ const L={nom:'Nom et prénom',sexe:'Sexe',classe:'Classe',perf:'Performance'};
+ e.innerHTML=`<p class=ok>${S.rows.length} élèves détectés. Vérifiez l’association des colonnes :</p><div class=row>${Object.keys(L).map(k=>`<label>${L[k]}<select onchange="S.map.${k}=this.value;save();fill()"><option value="">— aucune —</option>${S.cols.map(c=>`<option ${S.map[k]===c?'selected':''} value="${esc(c)}">${esc(c)}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class=w style="margin-top:8px"><table><tr>${S.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${S.rows.slice(0,6).map(r=>`<tr>${S.cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</table></div>`}
+function rAll(){rImp();rEl();rBar();rNot();rExt();rStat();rExp()}
+const TB=[['import','Importer'],['eleves','Élèves'],['bareme','Barèmes'],['notation','Notation'],['extraction','Extraction'],['stats','Statistiques'],['export','Export'],['donnees','Sauvegarde']];
+$('nav').innerHTML=TB.map(([k,l])=>`<button id="b-${k}" onclick="go('${k}')">${l}</button>`).join('');
+function go(k){TB.forEach(([t])=>{$('s-'+t).classList.toggle('on',t===k);$('b-'+t).classList.toggle('on',t===k)});fill();rAll();scrollTo(0,0)}
+['np','ec','sc'].forEach(i=>$(i).addEventListener('change',e=>e.target.dataset.u=1));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+go('import');
+</script></body></html>
